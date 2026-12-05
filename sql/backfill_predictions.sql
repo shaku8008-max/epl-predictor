@@ -2,7 +2,7 @@
 -- Run once in the Supabase SQL editor.
 
 create table if not exists public.backfill_predictions (
-  model_key        text        not null check (model_key in ('nn', 'goals')),
+  model_key        text        not null check (model_key in ('lean', 'nn', 'goals')),
   home             text        not null,
   away             text        not null,
   fixture_date     date        not null,
@@ -19,6 +19,11 @@ create table if not exists public.backfill_predictions (
   predicted_at     timestamptz not null,
   primary key (model_key, home, away, fixture_date)
 );
+
+-- For a table created before Lean was added: widen the allowed model keys.
+alter table public.backfill_predictions drop constraint if exists backfill_predictions_model_key_check;
+alter table public.backfill_predictions add constraint backfill_predictions_model_key_check
+  check (model_key in ('lean', 'nn', 'goals'));
 
 alter table public.backfill_predictions enable row level security;
 
